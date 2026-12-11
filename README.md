@@ -21,3 +21,59 @@ pytest --cov=src --cov-report=term-missing --cov-report=html
 ```
 
 HTML-отчёт создаётся в `htmlcov/index.html`; эта сгенерированная директория не включается в Git. Краткий отчёт покрытия хранится в `coverage-report.txt`.
+
+## Модуль 15.1 — магические методы
+
+### `Product.__str__`
+
+Возвращает строку вида `Название продукта, 80 руб. Остаток: 15 шт.`:
+
+```python
+product = Product("Samsung Galaxy S23 Ultra", "256GB", 180000.0, 5)
+print(str(product))
+# Samsung Galaxy S23 Ultra, 180000.0 руб. Остаток: 5 шт.
+```
+
+### `Product.__add__`
+
+Складывает два товара и возвращает общую стоимость всех единиц на складе:
+
+```python
+a = Product("Товар A", "Описание", 100.0, 10)
+b = Product("Товар B", "Описание", 200.0, 2)
+print(a + b)   # 1400.0 = 100 × 10 + 200 × 2
+```
+
+### `Category.__str__`
+
+Считает общее количество товаров на складе по всем продуктам категории:
+
+```python
+print(str(category))   # Смартфоны, количество продуктов: 27 шт.
+```
+
+Геттер `products` теперь не дублирует формат, а переиспользует `__str__` товара.
+
+### `CategoryIterator` (дополнительное задание)
+
+Класс для перебора товаров одной категории в цикле `for`:
+
+```python
+from src.category_iterator import CategoryIterator
+
+for product in CategoryIterator(category):
+    print(product)
+```
+
+Итератор принимает объект категории, хранит индекс текущего товара и на каждом
+шаге возвращает очередной продукт; после последнего поднимает `StopIteration`.
+
+### Проверки
+
+```bash
+pytest --cov=src --cov-report=term-missing
+python main.py
+```
+
+Итог: 30 тестов, покрытие функционального кода 95% (без учёта `src/masks.py`,
+на который тестов в проекте нет).
