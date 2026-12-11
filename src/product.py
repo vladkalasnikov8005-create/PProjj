@@ -61,3 +61,15 @@ class Product:
                     return existing_product
 
         return cls(name, description, price, quantity)
+
+    def __str__(self) -> str:
+        """Вернуть строковое представление товара для вывода в каталоге."""
+        return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
+
+    def __add__(self, other: Product) -> float:
+        """Сложить два товара: сумма стоимостей всех единиц на складе.
+
+        :param other: второй товар для сложения.
+        :return: общая стоимость двух товаров с учётом количества.
+        """
+        return self.price * self.quantity + other.price * other.quantity

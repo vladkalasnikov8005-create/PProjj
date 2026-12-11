@@ -60,3 +60,38 @@ def test_category_counters_accumulate_across_categories_and_additions() -> None:
         "Лампа, 1200.0 руб. Остаток: 2 шт.\n"
         "Свеча, 300.0 руб. Остаток: 6 шт.\n"
     )
+
+
+def test_category_str_shows_total_quantity_of_all_products() -> None:
+    """Строка категории содержит суммарный остаток всех товаров."""
+    products = [
+        Product("Смартфон", "Флагман", 180000.0, 5),
+        Product("Смартфон", "Средний класс", 31000.0, 14),
+    ]
+
+    category = Category("Смартфоны", "Мобильные телефоны", products)
+
+    assert str(category) == "Смартфоны, количество продуктов: 19 шт."
+
+
+def test_empty_category_str_shows_zero_quantity() -> None:
+    """У пустой категории в строке нулевое количество."""
+    category = Category("Пустая", "Товаров нет")
+
+    assert str(category) == "Пустая, количество продуктов: 0 шт."
+
+
+def test_category_str_updates_after_adding_product() -> None:
+    """После add_product строка категории пересчитывается."""
+    category = Category("Посуда", "Для кухни", [Product("Кружка", "Керамическая", 350.0, 4)])
+
+    category.add_product(Product("Тарелка", "Белая", 180.0, 6))
+
+    assert str(category) == "Посуда, количество продуктов: 10 шт."
+
+
+def test_category_products_uses_product_str() -> None:
+    """Геттер products собирает строки товаров через их __str__."""
+    category = Category("Посуда", "Для кухни", [Product("Кружка", "Керамическая", 350.0, 4)])
+
+    assert category.products == f"{category.items[0]}\n"

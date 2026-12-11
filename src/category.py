@@ -29,8 +29,15 @@ class Category:
 
     @property
     def products(self) -> str:
-        """Вернуть список товаров строкой в формате каталога."""
-        return "".join(
-            f"{product.name}, {product.price} руб. Остаток: {product.quantity} шт.\n"
-            for product in self.__products
-        )
+        """Вернуть список товаров строкой: каждый товар — через его __str__."""
+        return "".join(f"{product}\n" for product in self.__products)
+
+    def __str__(self) -> str:
+        """Вернуть название категории и общий остаток товаров на складе."""
+        total_quantity = sum(product.quantity for product in self.__products)
+        return f"{self.name}, количество продуктов: {total_quantity} шт."
+
+    @property
+    def items(self) -> list[Product]:
+        """Вернуть копию списка товаров для перебора и итератора (доп. задание)."""
+        return list(self.__products)

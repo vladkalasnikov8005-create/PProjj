@@ -111,3 +111,52 @@ def test_price_reduction_is_applied_after_confirmation(monkeypatch: pytest.Monke
     product.price = 400.0
 
     assert product.price == 400.0
+
+
+def test_product_str_matches_required_format() -> None:
+    """Строковое представление товара совпадает с форматом из задания."""
+    product = Product("Samsung Galaxy S23 Ultra", "256GB, Серый цвет", 180000.0, 5)
+
+    assert str(product) == "Samsung Galaxy S23 Ultra, 180000.0 руб. Остаток: 5 шт."
+
+
+def test_product_str_uses_current_price_and_quantity() -> None:
+    """Строка отражает актуальные цену и остаток, а не исходные значения."""
+    product = Product("Чай", "Чёрный", 450.0, 12)
+    product.price = 500.0
+    product.quantity = 3
+
+    assert str(product) == "Чай, 500.0 руб. Остаток: 3 шт."
+
+
+def test_product_addition_returns_total_stock_value() -> None:
+    """Сложение двух товаров даёт сумму произведений цены на количество."""
+    first = Product("Товар A", "Описание", 100.0, 10)
+    second = Product("Товар B", "Описание", 200.0, 2)
+
+    assert first + second == 1400.0
+
+
+def test_product_addition_is_symmetric() -> None:
+    """Порядок слагаемых не влияет на результат."""
+    first = Product("Товар A", "Описание", 100.0, 10)
+    second = Product("Товар B", "Описание", 200.0, 2)
+
+    assert first + second == second + first
+
+
+def test_product_addition_with_zero_quantity() -> None:
+    """Товар с нулевым остатком не добавляет стоимость."""
+    in_stock = Product("Товар A", "Описание", 100.0, 10)
+    absent = Product("Товар B", "Описание", 200.0, 0)
+
+    assert in_stock + absent == 1000.0
+
+
+def test_product_addition_result_is_float() -> None:
+    """Результат сложения — число с плавающей точкой."""
+    first = Product("Товар A", "Описание", 99.5, 3)
+    second = Product("Товар B", "Описание", 10.0, 1)
+
+    assert isinstance(first + second, float)
+    assert first + second == 308.5
