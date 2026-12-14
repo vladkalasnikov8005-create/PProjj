@@ -1,10 +1,11 @@
-"""Класс товара с защищённой ценой и фабричным методом."""
+"""Класс товара с защищённой ценой, проверкой количества и фабричным методом."""
 
 from __future__ import annotations
 
 from typing import Any
 
 from src.base_product import BaseProduct
+from src.exceptions import ZeroQuantityError
 from src.repr_mixin import ReprMixin
 
 
@@ -26,7 +27,11 @@ class Product(ReprMixin, BaseProduct):
         :param description: описание товара.
         :param price: цена в рублях.
         :param quantity: количество на складе.
+        :raises ZeroQuantityError: если количество равно нулю или меньше.
         """
+        if quantity <= 0:
+            raise ZeroQuantityError("Товар с нулевым количеством не может быть добавлен")
+
         self.__price = 0.0
         super().__init__(name, description, price, quantity)
 
