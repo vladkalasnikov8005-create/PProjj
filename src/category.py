@@ -2,11 +2,15 @@
 
 from typing import ClassVar
 
+from src.base_storage import BaseStorage
 from src.product import Product
 
 
-class Category:
-    """Категория с названием, описанием и приватным списком товаров."""
+class Category(BaseStorage):
+    """Категория с названием, описанием и приватным списком товаров.
+
+    Наследуется от :class:`BaseStorage` — общего контракта с классом заказа.
+    """
 
     category_count: ClassVar[int] = 0
     product_count: ClassVar[int] = 0
@@ -51,3 +55,11 @@ class Category:
     def items(self) -> list[Product]:
         """Вернуть копию списка товаров для перебора и итератора (доп. задание)."""
         return list(self.__products)
+
+    def total_quantity(self) -> int:
+        """Вернуть суммарное количество единиц всех товаров категории."""
+        return sum(product.quantity for product in self.__products)
+
+    def total_price(self) -> float:
+        """Вернуть суммарную стоимость всех товаров категории."""
+        return sum(product.price * product.quantity for product in self.__products)

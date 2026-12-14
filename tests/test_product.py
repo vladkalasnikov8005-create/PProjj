@@ -86,6 +86,7 @@ def test_positive_price_can_be_set() -> None:
 def test_nonpositive_price_is_rejected(invalid_price: float, capsys: pytest.CaptureFixture[str]) -> None:
     """Нулевую и отрицательную цену нельзя сохранить."""
     product = Product("Чай", "Чёрный", 450.0, 12)
+    capsys.readouterr()  # отбрасываем строку миксина о создании объекта
 
     product.price = invalid_price
 
