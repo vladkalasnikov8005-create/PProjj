@@ -1,5 +1,7 @@
 """Тесты модели категории, приватного списка и счётчиков."""
 
+import pytest
+
 from src.category import Category
 from src.product import Product
 
@@ -95,3 +97,45 @@ def test_category_products_uses_product_str() -> None:
     category = Category("Посуда", "Для кухни", [Product("Кружка", "Керамическая", 350.0, 4)])
 
     assert category.products == f"{category.items[0]}\n"
+
+
+def test_category_accepts_product_subclasses() -> None:
+    """В категорию можно добавлять наследников Product: смартфон и траву."""
+    from src.products import LawnGrass, Smartphone
+
+    category = Category("Смартфоны", "Высокотехнологичные смартфоны")
+
+    category.add_product(Smartphone("Iphone 15", "512GB", 210000.0, 8, 98.2, "15", 512, "Gray space"))
+    category.add_product(LawnGrass("Газонная трава", "Элитная", 500.0, 20, "Россия", "7 дней", "Зеленый"))
+
+    assert Category.product_count == 2
+    assert len(category.items) == 2
+    assert str(category) == "Смартфоны, количество продуктов: 28 шт."
+
+
+def test_add_product_rejects_non_product_object() -> None:
+    """Строку вместо товара добавить нельзя: поднимается TypeError."""
+    category = Category("Смартфоны", "Высокотехнологичные смартфоны")
+
+    with pytest.raises(TypeError):
+        category.add_product("Not a product")  # type: ignore[arg-type]
+
+    assert Category.product_count == 0
+    assert category.items == []
+
+
+def test_add_product_rejects_number_and_none() -> None:
+    """Число и None тоже не являются продуктами и отвергаются."""
+    category = Category("Смартфоны", "Высокотехнологичные смартфоны")
+
+    for invalid_value in (42, None, ["Iphone"]):
+        with pytest.raises(TypeError):
+            category.add_product(invalid_value)  # type: ignore[arg-type]
+
+    assert Category.product_count == 0
+
+
+def test_category_constructor_rejects_non_product_items() -> None:
+    """Если в начальном списке есть не продукт, конструктор поднимает TypeError."""
+    with pytest.raises(TypeError):
+        Category("Смартфоны", "Высокотехнологичные смартфоны", ["Not a product"])  # type: ignore[list-item]

@@ -67,9 +67,17 @@ class Product:
         return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
 
     def __add__(self, other: Product) -> float:
-        """Сложить два товара: сумма стоимостей всех единиц на складе.
+        """Сложить два товара одного и того же класса.
+
+        Складывать можно только товары одинакового класса: смартфон со смартфоном
+        или траву газонную с травой газонной. Для разных классов поднимается
+        :class:`TypeError`.
 
         :param other: второй товар для сложения.
         :return: общая стоимость двух товаров с учётом количества.
+        :raises TypeError: если второй товар относится к другому классу.
         """
+        if type(self) is not type(other):
+            raise TypeError("Складывать можно только товары одного и того же класса")
+
         return self.price * self.quantity + other.price * other.quantity
