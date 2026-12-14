@@ -1,7 +1,8 @@
-"""Демонстрация работы с товарами, категориями, наследниками и заказом."""
+"""Демонстрация работы с товарами, категориями, наследниками, заказом и исключениями."""
 
 from src.base_product import BaseProduct
 from src.category import Category
+from src.exceptions import ZeroQuantityError
 from src.order import Order
 from src.product import Product
 from src.products import LawnGrass, Smartphone
@@ -87,3 +88,20 @@ if __name__ == "__main__":
     print(len(category1.items))
     print(category1.total_quantity())
     print(category1.total_price())
+
+    # Домашняя работа 17.1: обработка исключений и средняя цена категории.
+    try:
+        Product("Бракованный товар", "Неверное количество", 1000.0, 0)
+    except ZeroQuantityError as error:
+        print(f"Возникла ошибка ZeroQuantityError: {error}")
+    except ValueError as error:
+        print(f"Возникла ошибка ValueError: {error}")
+    else:
+        print("Не возникла ошибка при попытке добавить продукт с нулевым количеством")
+
+    print(category1.middle_price())
+    print(Category("Пустая категория", "Категория без продуктов", []).middle_price())
+
+    zero_product = Product("Нулевой товар", "Количество обнулено", 500.0, 3)
+    zero_product.quantity = 0
+    category1.add_product(zero_product)

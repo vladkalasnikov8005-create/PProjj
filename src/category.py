@@ -3,6 +3,7 @@
 from typing import ClassVar
 
 from src.base_storage import BaseStorage
+from src.exceptions import ZeroQuantityError
 from src.product import Product
 
 
@@ -32,14 +33,28 @@ class Category(BaseStorage):
         Принимаются только объекты класса :class:`Product` и его наследники
         (например, ``Smartphone`` или ``LawnGrass``).
 
+        Перед добавлением проверяется количество: товар с нулевым количеством
+        в категорию не попадает, а пользователь получает сообщения о результате
+        операции в любом случае (дополнительное задание).
+
         :param product: товар, который добавляется в категорию.
         :raises TypeError: если передан объект, не являющийся продуктом.
+        :raises ZeroQuantityError: если в товаре нулевое количество.
         """
         if not isinstance(product, Product):
             raise TypeError("В категорию можно добавлять только объекты класса Product и его наследников")
 
-        self.__products.append(product)
-        Category.product_count += 1
+        try:
+            if product.quantity <= 0:
+                raise ZeroQuantityError
+        except ZeroQuantityError as error:
+            print(str(error))
+        else:
+            self.__products.append(product)
+            Category.product_count += 1
+            print(f"Товар {product.name} добавлен в категорию {self.name}")
+        finally:
+            print("Обработка добавления товара завершена")
 
     @property
     def products(self) -> str:
@@ -63,3 +78,15 @@ class Category(BaseStorage):
     def total_price(self) -> float:
         """Вернуть суммарную стоимость всех товаров категории."""
         return sum(product.price * product.quantity for product in self.__products)
+
+    def middle_price(self) -> float:
+        """Вернуть среднюю цену товаров категории.
+
+        Складываются только цены товаров (без умножения на количество) и делятся
+        на число товаров в категории. Для пустой категории деление на ноль
+        перехватывается и возвращается ноль.
+        """
+        try:
+            return sum(product.price for product in self.__products) / len(self.__products)
+        except ZeroDivisionError:
+            return 0

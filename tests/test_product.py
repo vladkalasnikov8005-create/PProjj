@@ -147,11 +147,18 @@ def test_product_addition_is_symmetric() -> None:
 
 
 def test_product_addition_with_zero_quantity() -> None:
-    """Товар с нулевым остатком не добавляет стоимость."""
-    in_stock = Product("Товар A", "Описание", 100.0, 10)
-    absent = Product("Товар B", "Описание", 200.0, 0)
+    """Товар с нулевым остатком не может участвовать в сложении.
 
-    assert in_stock + absent == 1000.0
+    Начиная с 17.1 товар с нулевым количеством вообще не создаётся, поэтому
+    прежний сценарий «сложить с нулевым остатком» превратился в проверку,
+    что такой товар не создастся.
+    """
+    in_stock = Product("Товар A", "Описание", 100.0, 10)
+
+    with pytest.raises(ValueError):
+        Product("Товар B", "Описание", 200.0, 0)
+
+    assert in_stock + Product("Товар B", "Описание", 200.0, 1) == 1200.0
 
 
 def test_product_addition_result_is_float() -> None:
