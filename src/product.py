@@ -4,17 +4,31 @@ from __future__ import annotations
 
 from typing import Any
 
+from src.base_product import BaseProduct
+from src.repr_mixin import ReprMixin
 
-class Product:
-    """Товар с названием, описанием, ценой и количеством на складе."""
+
+class Product(ReprMixin, BaseProduct):
+    """Товар с названием, описанием, ценой и количеством на складе.
+
+    Наследуется от :class:`BaseProduct` (общий контракт товара) и от
+    :class:`ReprMixin` (печать параметров создания). Миксин стоит первым,
+    чтобы его ``__init__`` и ``__repr__`` перекрывали базовые.
+    """
 
     def __init__(self, name: str, description: str, price: float, quantity: int) -> None:
-        """Создать товар, инициализируя цену через публичный сеттер."""
-        self.name = name
-        self.description = description
+        """Создать товар, инициализируя цену через публичный сеттер.
+
+        Цепочка вызовов: ``ReprMixin.__init__`` (печатает параметры) →
+        ``BaseProduct.__init__`` (общие поля) → этот конструктор.
+
+        :param name: название товара.
+        :param description: описание товара.
+        :param price: цена в рублях.
+        :param quantity: количество на складе.
+        """
         self.__price = 0.0
-        self.price = price
-        self.quantity = quantity
+        super().__init__(name, description, price, quantity)
 
     @property
     def price(self) -> float:
@@ -66,7 +80,7 @@ class Product:
         """Вернуть строковое представление товара для вывода в каталоге."""
         return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
 
-    def __add__(self, other: Product) -> float:
+    def __add__(self, other: BaseProduct) -> float:
         """Сложить два товара одного и того же класса.
 
         Складывать можно только товары одинакового класса: смартфон со смартфоном
